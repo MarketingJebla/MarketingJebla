@@ -21,7 +21,7 @@ constant("CONST - Google Ads ID", (T.googleAds || "AW-XXXXXXXXXX").replace(/^AW-
 constant("CONST - Ads label Lead", T.adsLabelLead || "ETIQUETA_LEAD");
 constant("CONST - Ads label Contacto", T.adsLabelContacto || "ETIQUETA_CONTACTO");
 constant("CONST - Meta Pixel ID", T.metaPixel);
-[["event_id", "event_id"], ["interes", "interes"], ["modelo", "modelo"], ["version", "version"], ["calidad", "calidad"], ["tiempo", "tiempo"],
+[["event_id", "event_id"], ["precio", "precio"], ["interes", "interes"], ["modelo", "modelo"], ["version", "version"], ["calidad", "calidad"], ["tiempo", "tiempo"],
  ["enganche", "enganche"], ["origen", "origen"], ["cta", "cta"], ["pagina", "pagina"], ["email", "user_data.email"],
  ["telefono", "user_data.phone_number"], ["nombre", "user_data.first_name"]].forEach(([n, k]) => dlv("DLV - " + n, k));
 // Datos del usuario para conversiones mejoradas de Google Ads (solo cuando hay conversión de Ads)
@@ -37,7 +37,7 @@ const ce = (ev, extra = []) => {
     customEventFilter: [{ type: "EQUALS", parameter: [tpl("arg0", "{{_event}}"), tpl("arg1", ev)] }], ...(extra.length ? { filter: extra } : {}) });
   return (TR[ev] = id);
 };
-["lead_submit", "click_call", "click_whatsapp", "form_start", "estimator_use", "color_select", "version_select"].forEach(e => ce(e));
+["lead_submit", "click_call", "click_whatsapp", "form_start", "estimator_use", "color_select", "version_select", "view_item"].forEach(e => ce(e));
 
 // ---------- Etiquetas ----------
 let tid = 200;
@@ -62,6 +62,7 @@ ga4Event("GA4 - form_start", "form_start", [["origen_formulario", "{{DLV - orige
 ga4Event("GA4 - estimator_use", "estimator_use", [], [TR.estimator_use]);
 ga4Event("GA4 - color_select", "color_select", [], [TR.color_select]);
 ga4Event("GA4 - version_select", "version_select", [], [TR.version_select]);
+ga4Event("GA4 - view_item (modelo)", "view_item", [["modelo", "{{DLV - modelo}}"], ["value", "{{DLV - precio}}"], ["currency", "MXN"]], [TR.view_item]);
 
 const awct = (name, label, trig, orderId) => tag(name, "awct", [
   tpl("conversionId", "{{CONST - Google Ads ID}}"), tpl("conversionLabel", label), ...(orderId ? [tpl("orderId", orderId)] : []),
@@ -90,6 +91,9 @@ tag("Meta - Lead", "html", html(`<script>
   if ({{DLV - interes}} === 'prueba' || {{DLV - interes}} === 'servicio') fbq('track', 'Schedule', p, { eventID: {{DLV - event_id}} + '-s' });
 })();
 </script>`), [TR.lead_submit]);
+tag("Meta - ViewContent (modelo)", "html", html(`<script>
+if (window.fbq) fbq('track', 'ViewContent', { content_name: {{DLV - modelo}}, content_type: 'vehicle', value: Number({{DLV - precio}}) || 0, currency: 'MXN' });
+</script>`), [TR.view_item]);
 tag("Meta - Contact (llamada / WhatsApp)", "html", html(`<script>
 if (window.fbq) fbq('track', 'Contact', { content_name: {{Event}} === 'click_call' ? 'Llamada' : 'WhatsApp', content_category: {{DLV - cta}} });
 </script>`), [TR.click_call, TR.click_whatsapp]);

@@ -20,6 +20,9 @@
   new URLSearchParams(location.search).forEach(function (v, k) { if (/^(utm_|gclid|fbclid)/.test(k)) utm[k] = v; });
   try { sessionStorage.setItem("jebla_utm", JSON.stringify(utm)); } catch (e) {}
 
+  // Vista de modelo: audiencias de remarketing por modelo (Meta ViewContent / GA4 view_item)
+  if (D.modelo) track("view_item", { modelo: D.modelo, precio: D.precio || 0 });
+
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-cta]");
     if (el) track("cta_click", { cta: el.getAttribute("data-cta") });

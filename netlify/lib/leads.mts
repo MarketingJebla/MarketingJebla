@@ -1,6 +1,6 @@
 // Lógica compartida de leads: limpieza de datos y copia a Google Sheets.
 import { getDatabase } from "@netlify/database";
-import { createHmac } from "node:crypto";
+import { createHmac, createHash } from "node:crypto";
 
 export const db = getDatabase();
 
@@ -143,6 +143,45 @@ export async function syncToCrm(l: Lead): Promise<boolean> {
   } catch (e: any) {
     console.error(`[crm] ${l.folio}: error ${String(e?.message || e).slice(0, 300)}`);
     await db.sql`UPDATE leads SET crm_error = ${String(e?.message || e).slice(0, 500)}, crm_intentos = crm_intentos + 1 WHERE folio = ${l.folio}`;
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Meta API de Conversiones (servidor): mismo evento "Lead" que el Pixel, con event_id = folio para que Meta lo deduplique.
+// Se activa con META_CAPI_TOKEN (Administrador de eventos → conjunto de datos → Configuración → Generar token).
+// ---------------------------------------------------------------------------
+const sha = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).digest("hex");
+
+export async function sendMetaLead(l: Lead, ip: string | null, ua: string | null): Promise<boolean> {
+  const token = Netlify.env.get("META_CAPI_TOKEN");
+  const pixel = Netlify.env.get("META_PIXEL_ID") || "1191007982740078";
+  if (!token || l.es_prueba && !Netlify.env.get("META_TEST_EVENT_CODE")) return false;
+  const site = Netlify.env.get("URL") || "https://chevrolet-jebla-victoria.netlify.app";
+  const user_data: Record<string, unknown> = { country: [sha("mx")], external_id: [sha(l.folio)] };
+  if (l.correo) user_data.em = [sha(l.correo)];
+  if (l.telefono) user_data.ph = [sha("52" + l.telefono)];
+  const fn = (l.nombre || "").trim().split(/\s+/)[0]; if (fn) user_data.fn = [sha(fn)];
+  if (l.fbp) user_data.fbp = l.fbp;
+  if (l.fbc) user_data.fbc = l.fbc;
+  else if (l.fbclid) user_data.fbc = `fb.1.${Date.now()}.${l.fbclid}`;
+  if (ip) user_data.client_ip_address = ip;
+  if (ua) user_data.client_user_agent = ua;
+  const body: Record<string, unknown> = { data: [{
+    event_name: "Lead", event_time: Math.floor(new Date(l.creado_en || Date.now()).getTime() / 1000), event_id: l.folio,
+    action_source: "website", event_source_url: site + (l.pagina || "/"), user_data,
+    custom_data: { content_name: l.modelo || "Sin modelo", content_category: l.interes || "", lead_quality: l.calidad || "", currency: "MXN", value: 0 },
+  }] };
+  const test = Netlify.env.get("META_TEST_EVENT_CODE"); if (test) body.test_event_code = test;
+  try {
+    const res = await fetch(`https://graph.facebook.com/v22.0/${pixel}/events?access_token=${encodeURIComponent(token)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const txt = await res.text();
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
+    console.log(`[meta-capi] ${l.folio}: enviado`);
+    return true;
+  } catch (e: any) {
+    console.error(`[meta-capi] ${l.folio}: error ${String(e?.message || e).slice(0, 300)}`);
     return false;
   }
 }

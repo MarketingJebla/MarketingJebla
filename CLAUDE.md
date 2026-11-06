@@ -18,14 +18,16 @@ Sitio estático de captación de leads para Chevrolet Jebla (Ciudad Victoria, Ta
 ## Reglas
 - Mobile-first y enfocado en conversión: pocos campos, CTAs claros, WhatsApp y llamada siempre a la mano.
 - Respetar la marca: colores y estilo del sitio oficial; no inventar precios, versiones ni promociones (usar "Pide tu precio" o marcar PENDIENTE).
-- Formularios en modo dummy: los leads se guardan en localStorage (`#leads` para verlos). CRM futuro vía `window.JEBLA_CRM_ENDPOINT`.
+- Los formularios envían a `/api/leads` (ver "Leads"); el navegador guarda además una copia en localStorage (`#leads`).
 - Formularios de ventas (función `leadForm`): paso 1 = tiempo para estrenar + enganche estimado (y selector de modelo donde no se conoce); paso 2 = nombre completo, WhatsApp y correo. Opciones y puntos en `TIEMPOS`/`ENGANCHES` de `src/data.mjs`; cada lead lleva `calidad` caliente/tibio/frío. El formulario de servicio no lleva calificación.
 - Mantener el aviso de privacidad en todo formulario (línea de texto con enlace bajo el botón).
-- Mientras `SITE.preview` sea `true`, el sitio no se indexa (franja "Versión de prueba" + noindex).
+- El sitio está en campañas: `SITE.preview` debe quedar en `false` (sin franja de prueba). `SITE.indexar=false` = noindex para buscadores, pero robots.txt deja entrar a los revisores de Google Ads y Meta; no los bloquees.
 
 ## Medición (GTM, GA4, Google Ads, Meta)
 - IDs en `TRACKING` de `src/data.mjs`. El sitio solo carga GTM; GA4, Google Ads y el Pixel de Meta viven dentro del contenedor.
 - `node tracking/gtm-container.mjs` genera `tracking/gtm-container.json` para importar en GTM (Combinar → Reemplazar conflictivos).
+- Páginas de modelo empujan `view_item` (modelo, precio) → GA4 view_item y Meta ViewContent (audiencias por modelo).
+- Meta API de Conversiones (servidor) en `sendMetaLead` (`netlify/lib/leads.mts`): se activa con `META_CAPI_TOKEN`; usa event_id = folio para deduplicar con el Pixel.
 - `lead_submit` lleva `event_id` (= folio, para deduplicar con API de Conversiones/CRM) y `user_data` (solo Meta y Google Ads, nunca GA4).
 
 ## Leads (base de datos + Google Sheets)

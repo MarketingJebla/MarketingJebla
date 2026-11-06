@@ -1,6 +1,6 @@
 // POST /api/leads — recibe el formulario, guarda en Netlify Database y copia a Google Sheets.
 import type { Config, Context } from "@netlify/functions";
-import { db, cleanLead, syncToSheet, syncToCrm } from "../lib/leads.mts";
+import { db, cleanLead, syncToSheet, syncToCrm, sendMetaLead } from "../lib/leads.mts";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -27,7 +27,7 @@ export default async (req: Request, context: Context) => {
   if (!rows.length) return json({ ok: true, folio: lead.folio, duplicado: true });
 
   // Copias al Sheet y al CRM: no retrasan la respuesta al cliente
-  context.waitUntil(Promise.all([syncToSheet(rows[0]), syncToCrm(rows[0])]));
+  context.waitUntil(Promise.all([syncToSheet(rows[0]), syncToCrm(rows[0]), sendMetaLead(rows[0], context.ip || null, ua)]));
   return json({ ok: true, folio: lead.folio }, 201);
 };
 

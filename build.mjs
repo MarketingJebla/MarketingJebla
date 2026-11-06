@@ -15,7 +15,7 @@ const telFmt = d => d.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 const wa = t => "https://wa.me/" + DEALER.whatsapp + "?text=" + encodeURIComponent(t);
 const ic = (n, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="/assets/icons.svg#i-${n}"/></svg>`;
 const abs = p => (SITE.url ? SITE.url.replace(/\/$/, "") + p : "");
-const dir = DEALER.calle + ", " + DEALER.ciudad + ", " + DEALER.estado;
+const dir = DEALER.calle + ", " + DEALER.ciudad + ", " + DEALER.estado + (DEALER.cp ? ", C.P. " + DEALER.cp : "");
 const pages = [];
 
 // ---------- JSON-LD ----------
@@ -70,11 +70,11 @@ function crumbs(items) {
 }
 
 function page({ path, title, desc, body, ld = [], ogImage, data = {}, noindex = false }) {
-  const robots = SITE.preview || noindex ? `<meta name="robots" content="noindex, nofollow">` : "";
+  const robots = SITE.preview || !SITE.indexar || noindex ? `<meta name="robots" content="noindex, nofollow">` : "";
   const canon = abs(path) ? `<link rel="canonical" href="${abs(path)}"><meta property="og:url" content="${abs(path)}">` : "";
   const html = `<!doctype html>
 <html lang="es-MX"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${TRACKING.metaDomainVerification ? `<meta name="facebook-domain-verification" content="${TRACKING.metaDomainVerification}">` : ""}
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${robots}${canon}
 <meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="${esc(DEALER.nombre)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${ogImage ? `<meta property="og:image" content="${ogImage}">` : ""}
@@ -244,6 +244,10 @@ page({ path: "/404", noindex: true, title: "Página no encontrada | Chevrolet Je
 if (existsSync("src/secciones.mjs")) (await import("./src/secciones.mjs")).buildSecciones({ page, leadForm, leadSection, field, chips, checks, trust, crumbs, crumbsLD, faqLD, faqSec, visit, waBand, modelOpts, ic, img, money, wa, telFmt, esc, dir });
 
 // ---------- sitemap y robots ----------
-writeFileSync(OUT + "/robots.txt", SITE.preview ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\n${SITE.url ? "Sitemap: " + abs("/sitemap.xml") + "\n" : ""}`);
+// Sin indexar: los buscadores no entran, pero los revisores de anuncios (Google Ads, Meta) sí, para aprobar las campañas.
+const ADS_BOTS = ["AdsBot-Google", "AdsBot-Google-Mobile", "Mediapartners-Google", "Google-InspectionTool", "facebookexternalhit", "Facebot", "meta-externalagent"];
+writeFileSync(OUT + "/robots.txt", SITE.indexar && !SITE.preview
+  ? `User-agent: *\nAllow: /\n${SITE.url ? "Sitemap: " + abs("/sitemap.xml") + "\n" : ""}`
+  : ADS_BOTS.map(b => `User-agent: ${b}\nAllow: /\n`).join("\n") + "\nUser-agent: *\nDisallow: /\n");
 if (SITE.url) writeFileSync(OUT + "/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `<url><loc>${abs(p)}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log("Páginas generadas:", pages.length + 1, pages.join(" "));

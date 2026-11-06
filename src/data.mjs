@@ -6,9 +6,11 @@
 // =========================================================
 
 export const SITE = {
-  url: "",            // PENDIENTE: dominio final (ej. https://www.ejemplo.com). Se usa en canonical y sitemap.
-  preview: true,      // true = franja "Versión de prueba" + noindex en todo el sitio
-  updated: "14 de octubre de 2026",
+  url: "https://chevrolet-jebla-victoria.netlify.app", // Dominio público (canonical, og:url, sitemap)
+  preview: false,     // true = franja "Versión de prueba" (no usar con campañas activas)
+  indexar: false,     // false = buscadores no indexan (el sitio es para campañas; el sitio oficial es de la planta).
+                      // Los robots de Google Ads y Meta sí pueden revisar las páginas (ver robots.txt).
+  updated: "6 de noviembre de 2026",
   cdn: "https://www.chevroletvictoriamotors.com.mx",
   logo: "/content/dam/chevrolet/global/us/english/primary-navigation-icons/chevrolet-logo-TLD.png",
 };
@@ -21,6 +23,7 @@ export const TRACKING = {
   googleAds: "",                 // PENDIENTE: ID de conversión de Google Ads (AW-XXXXXXXXXX)
   adsLabelLead: "",              // PENDIENTE: etiqueta de la conversión "Lead formulario"
   adsLabelContacto: "",          // PENDIENTE (opcional): etiqueta de la conversión "Clic llamada / WhatsApp"
+  metaDomainVerification: "c0ucv1jl213gd4yvdi60b7nv6om4lo", // Meta Business → Dominios → chevrolet-jebla-victoria.netlify.app
   metaPixel: "1191007982740078", // Conjunto de datos "Chevrolet Jebla Motors" (BM Chevrolet Jebla Motors Ciudad Victoria)
 };
 
@@ -28,7 +31,8 @@ export const DEALER = {
   nombre: "Chevrolet Jebla Ciudad Victoria",
   corto: "Chevrolet Jebla",
   calle: "Libramiento Naciones Unidas S/N, Col. Benito Juárez",
-  ciudad: "Ciudad Victoria", estado: "Tamaulipas", cp: "", // PENDIENTE: código postal
+  ciudad: "Ciudad Victoria", estado: "Tamaulipas", cp: "87028", // Fuente: chevroletvictoriamotors.com.mx/ayuda/horarios-y-ubicacion
+  razonSocial: "Jebla Motors, S.A. de C.V.", // PENDIENTE: confirmar razón social exacta para el aviso de privacidad
   telVentas: "8343182430",
   telServicio: "8343182435",
   whatsapp: "5218343113224",

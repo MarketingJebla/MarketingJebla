@@ -1,5 +1,5 @@
 // Secciones secundarias del sitio. Las llama build.mjs con sus utilidades.
-import { DEALER, MODELOS, PORTAFOLIO } from "./data.mjs";
+import { SITE, DEALER, MODELOS, PORTAFOLIO } from "./data.mjs";
 
 export function buildSecciones(h) {
   const { page, leadForm, leadSection, field, chips, checks, trust, crumbs, crumbsLD, faqLD, faqSec, visit, waBand, modelOpts, ic, img, money, wa, telFmt, esc, dir } = h;
@@ -110,16 +110,18 @@ ${visit()}
 ${leadSection(`<h2 class="h1">¿Te llamamos?</h2>${checks(["Déjanos tus datos y un asesor te contacta", "Ventas, financiamiento, auto a cuenta o servicio"])}`, leadForm({ title: "Déjanos tus datos", origen: "contacto", pickModel: true }))}`,
   });
 
-  // ---------- AVISO DE PRIVACIDAD (plantilla) ----------
+  // ---------- AVISO DE PRIVACIDAD (validar con el área legal; razón social en DEALER.razonSocial) ----------
   page({
     path: "/aviso-de-privacidad/", title: "Aviso de privacidad | Chevrolet Jebla Ciudad Victoria", desc: "Aviso de privacidad de Chevrolet Jebla Ciudad Victoria.",
     body: `${crumbs([["Aviso de privacidad", "/aviso-de-privacidad/"]])}
 <section class="sec"><div class="wrap prose"><h1 class="h1">Aviso de privacidad</h1>
-<p><strong>PENDIENTE:</strong> este texto es una plantilla de referencia. Debe sustituirse por el aviso de privacidad integral oficial del distribuidor, validado por su área legal.</p>
-<h2>Responsable</h2><p>[Razón social del distribuidor], con domicilio en ${esc(dir)}, es responsable del tratamiento de tus datos personales.</p>
-<h2>Datos que recabamos</h2><p>Nombre, teléfono, correo electrónico, municipio de residencia y la información que compartas sobre el vehículo de tu interés o tu vehículo actual.</p>
-<h2>Finalidades</h2><p>Atender tu solicitud de cotización, prueba de manejo, financiamiento, valuación o servicio, y contactarte por el medio que elijas.</p>
-<h2>Derechos ARCO</h2><p>Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos en [correo o medio de contacto del responsable].</p>
+<p>Última actualización: ${SITE.updated}.</p>
+<h2>Responsable</h2><p>${esc(DEALER.razonSocial)}, que opera como ${esc(DEALER.nombre)}, con domicilio en ${esc(dir)}, es responsable del tratamiento de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</p>
+<h2>Datos que recabamos</h2><p>Nombre, teléfono o WhatsApp, correo electrónico y la información que compartas sobre el vehículo de tu interés, tu vehículo actual, tu plan de compra o tu cita de servicio. No recabamos datos personales sensibles.</p>
+<h2>Finalidades</h2><p>Finalidades necesarias: atender tu solicitud de cotización, prueba de manejo, financiamiento, valuación de tu auto o cita de servicio, y contactarte por teléfono, WhatsApp o correo para darle seguimiento.</p><p>Finalidades adicionales: enviarte promociones y novedades de Chevrolet Jebla. Si no deseas recibirlas, avísanos por cualquiera de los medios de contacto de este aviso.</p>
+<h2>Transferencias</h2><p>No vendemos tus datos. Solo los compartimos, con tu consentimiento, con la institución financiera o aseguradora que elijas para tramitar tu crédito o seguro, y en los casos que la ley permite sin consentimiento.</p>
+<h2>Cookies y medición</h2><p>Este sitio usa cookies y tecnologías similares de Google (Analytics, Ads, Tag Manager) y Meta (Pixel) para medir visitas y la eficacia de nuestros anuncios. Puedes bloquearlas o borrarlas desde la configuración de tu navegador.</p>
+<h2>Derechos ARCO y revocación</h2><p>Puedes acceder, rectificar, cancelar u oponerte al tratamiento de tus datos, o revocar tu consentimiento, con una solicitud en nuestra agencia en ${esc(dir)}, o llamando al ${telFmt(DEALER.telVentas)}. Te responderemos en un plazo máximo de 20 días hábiles.</p>
 <h2>Cambios al aviso</h2><p>Cualquier cambio se publicará en esta página.</p></div></section>`,
   });
 }
