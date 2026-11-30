@@ -20,12 +20,13 @@ export const SITE = {
 export const TRACKING = {
   gtm: "GTM-N7CRH7MQ",          // Contenedor GTM (cuenta "Chevrolet Jebla Victoria"). Vacío = no se carga ningún tag.
   ga4: "G-70X945VE3C",          // GA4: propiedad "Landing Chevrolet Jebla Victoria"
-  googleAds: "",                 // PENDIENTE: ID de conversión de Google Ads (AW-XXXXXXXXXX)
-  adsLabelLead: "",              // PENDIENTE: etiqueta de la conversión "Lead formulario"
+  googleAds: "AW-18541011495",    // Cuenta Chevrolet Jebla Motors 117-887-9431 (MCC Grupo Jebla)
+  adsLabelLead: "N_9GCKvAx8IdEKfEhYlF",      // "Lead formulario"
   adsLabelContacto: "",          // (anterior) etiqueta única para llamada + WhatsApp. Si llenas las de abajo, esta no se usa.
-  adsLabelWhatsapp: "",          // PENDIENTE: etiqueta de la conversión "Clic WhatsApp"
-  adsLabelLlamada: "",           // PENDIENTE: etiqueta de la conversión "Clic llamada (sitio)"
-  adsLabelMaps: "",              // PENDIENTE (opcional, secundaria): etiqueta de la conversión "Cómo llegar"
+  adsLabelWhatsapp: "zRfzCK7Ax8IdEKfEhYlF",  // "Clic WhatsApp"
+  adsLabelLlamada: "GndTCKnBx8IdEKfEhYlF",   // "Clic llamada (sitio)"
+  adsLabelMaps: "V0YaCKzBx8IdEKfEhYlF",      // "Cómo llegar (Maps)"
+  adsConversionesMejoradas: false, // true SOLO después de aceptar en Google Ads las condiciones de datos del cliente (conversiones avanzadas)
   // Valor relativo de cada conversión para Google Ads (no es dinero real: le dice a Google qué vale más).
   adsValores: { caliente: 1500, tibio: 800, frio: 300, leadSinCalidad: 500, whatsapp: 500, llamada: 500, maps: 150 },
   metaDomainVerification: "c0ucv1jl213gd4yvdi60b7nv6om4lo", // Meta Business → Dominios → chevrolet-jebla-victoria.netlify.app

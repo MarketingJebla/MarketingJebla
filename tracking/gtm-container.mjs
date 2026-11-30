@@ -94,7 +94,7 @@ if (T.googleAds && T.adsLabelLead) {
     { type: "LIST", key: "map", list: [["caliente", VAL.caliente], ["tibio", VAL.tibio], ["frío", VAL.frio], ["frio", VAL.frio]]
       .map(([k, v]) => ({ type: "MAP", map: [tpl("key", k), tpl("value", v)] })) }] });
   awct("Google Ads - Conversión Lead formulario", "{{CONST - Ads label Lead}}", [TR.lead_submit],
-    { orderId: "{{DLV - event_id}}", value: "{{LT - Valor lead por calidad}}", enhanced: true });
+    { orderId: "{{DLV - event_id}}", value: "{{LT - Valor lead por calidad}}", enhanced: !!T.adsConversionesMejoradas });
 }
 if (T.googleAds && T.adsLabelWhatsapp) {
   awct("Google Ads - Conversión Clic WhatsApp", "{{CONST - Ads label WhatsApp}}", [TR.click_whatsapp], { orderId: "{{DLV - event_id}}", value: VAL.whatsapp });
