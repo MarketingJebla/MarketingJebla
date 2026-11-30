@@ -28,8 +28,14 @@ constant("CONST - Meta Pixel ID", T.metaPixel);
  ["enganche", "enganche"], ["origen", "origen"], ["cta", "cta"], ["pagina", "pagina"], ["email", "user_data.email"],
  ["telefono", "user_data.phone_number"], ["nombre", "user_data.first_name"]].forEach(([n, k]) => dlv("DLV - " + n, k));
 // Datos del usuario para conversiones mejoradas de Google Ads (solo cuando hay conversión de Ads)
-if (T.googleAds && T.adsLabelLead) variables.push({ ...A, variableId: String(++vid), name: "UPD - Datos del lead", type: "awec", parameter: [
-  tpl("mode", "MANUAL"), tpl("email", "{{DLV - email}}"), tpl("phone_number", "{{DLV - telefono}}"), tpl("first_name", "{{DLV - nombre}}")] });
+// Solo con adsConversionesMejoradas (requiere aceptar antes las condiciones de datos del cliente en Google Ads).
+// GTM exige un valor en last_name: se manda una variable (vacía, el sitio no pide apellido).
+if (T.googleAds && T.adsLabelLead && T.adsConversionesMejoradas) {
+  dlv("DLV - apellido", "user_data.last_name");
+  variables.push({ ...A, variableId: String(++vid), name: "UPD - Datos del lead", type: "awec", parameter: [
+    tpl("mode", "MANUAL"), tpl("email", "{{DLV - email}}"), tpl("phone_number", "{{DLV - telefono}}"), tpl("first_name", "{{DLV - nombre}}"),
+    tpl("last_name", "{{DLV - apellido}}")] });
+}
 
 // ---------- Activadores ----------
 let trid = 100;
