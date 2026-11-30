@@ -1,6 +1,6 @@
 {
   "exportFormatVersion": 2,
-  "exportTime": "2026-11-06 20:32:33",
+  "exportTime": "2026-11-30 18:41:54",
   "containerVersion": {
     "path": "accounts/0/containers/0/versions/0",
     "accountId": "0",
@@ -306,6 +306,36 @@
                     "value": "{{DLV - cta}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "modelo"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - modelo}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "wa_ref"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - event_id}}"
+                  }
+                ]
               }
             ]
           }
@@ -319,6 +349,55 @@
         "accountId": "0",
         "containerId": "0",
         "tagId": "206",
+        "name": "GA4 - click_maps",
+        "type": "gaawe",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "click_maps"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "{{CONST - GA4 ID}}"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "cta"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Click Text}}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "firingTriggerId": [
+          "109"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "207",
         "name": "GA4 - form_start",
         "type": "gaawe",
         "parameter": [
@@ -367,7 +446,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "207",
+        "tagId": "208",
         "name": "GA4 - estimator_use",
         "type": "gaawe",
         "parameter": [
@@ -395,7 +474,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "208",
+        "tagId": "209",
         "name": "GA4 - color_select",
         "type": "gaawe",
         "parameter": [
@@ -423,7 +502,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "209",
+        "tagId": "210",
         "name": "GA4 - version_select",
         "type": "gaawe",
         "parameter": [
@@ -451,7 +530,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "210",
+        "tagId": "211",
         "name": "GA4 - view_item (modelo)",
         "type": "gaawe",
         "parameter": [
@@ -530,7 +609,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "211",
+        "tagId": "212",
         "name": "Meta - Pixel base (PageView)",
         "type": "html",
         "parameter": [
@@ -558,7 +637,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "212",
+        "tagId": "213",
         "name": "Meta - Lead",
         "type": "html",
         "parameter": [
@@ -581,7 +660,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "213",
+        "tagId": "214",
         "name": "Meta - ViewContent (modelo)",
         "type": "html",
         "parameter": [
@@ -604,7 +683,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "214",
+        "tagId": "215",
         "name": "Meta - Contact (llamada / WhatsApp)",
         "type": "html",
         "parameter": [
@@ -622,6 +701,29 @@
         "firingTriggerId": [
           "102",
           "103"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "216",
+        "name": "Meta - FindLocation (Cómo llegar)",
+        "type": "html",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>\nif (window.fbq) fbq('track', 'FindLocation');\n</script>"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "supportDocumentWrite",
+            "value": "false"
+          }
+        ],
+        "firingTriggerId": [
+          "109"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       }
@@ -818,6 +920,46 @@
             ]
           }
         ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "109",
+        "name": "Clic - Cómo llegar (Google Maps)",
+        "type": "LINK_CLICK",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click URL}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "google\\.[a-z.]+/maps|maps\\.app\\.goo\\.gl|goo\\.gl/maps"
+              }
+            ]
+          }
+        ],
+        "waitForTags": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "checkValidation": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "waitForTagsTimeout": {
+          "type": "TEMPLATE",
+          "value": "2000"
+        },
+        "uniqueTriggerId": {
+          "type": "TEMPLATE",
+          "value": "109"
+        }
       }
     ],
     "variable": [
@@ -881,6 +1023,48 @@
         "accountId": "0",
         "containerId": "0",
         "variableId": "5",
+        "name": "CONST - Ads label WhatsApp",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "ETIQUETA_WHATSAPP"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "6",
+        "name": "CONST - Ads label Llamada",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "ETIQUETA_LLAMADA"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "7",
+        "name": "CONST - Ads label Maps",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "ETIQUETA_MAPS"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "8",
         "name": "CONST - Meta Pixel ID",
         "type": "c",
         "parameter": [
@@ -894,7 +1078,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "6",
+        "variableId": "9",
         "name": "DLV - event_id",
         "type": "v",
         "parameter": [
@@ -923,7 +1107,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "7",
+        "variableId": "10",
         "name": "DLV - precio",
         "type": "v",
         "parameter": [
@@ -952,7 +1136,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "8",
+        "variableId": "11",
         "name": "DLV - interes",
         "type": "v",
         "parameter": [
@@ -981,7 +1165,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "9",
+        "variableId": "12",
         "name": "DLV - modelo",
         "type": "v",
         "parameter": [
@@ -1010,7 +1194,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "10",
+        "variableId": "13",
         "name": "DLV - version",
         "type": "v",
         "parameter": [
@@ -1039,7 +1223,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "11",
+        "variableId": "14",
         "name": "DLV - calidad",
         "type": "v",
         "parameter": [
@@ -1068,7 +1252,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "12",
+        "variableId": "15",
         "name": "DLV - tiempo",
         "type": "v",
         "parameter": [
@@ -1097,7 +1281,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "13",
+        "variableId": "16",
         "name": "DLV - enganche",
         "type": "v",
         "parameter": [
@@ -1126,7 +1310,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "14",
+        "variableId": "17",
         "name": "DLV - origen",
         "type": "v",
         "parameter": [
@@ -1155,7 +1339,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "15",
+        "variableId": "18",
         "name": "DLV - cta",
         "type": "v",
         "parameter": [
@@ -1184,7 +1368,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "16",
+        "variableId": "19",
         "name": "DLV - pagina",
         "type": "v",
         "parameter": [
@@ -1213,7 +1397,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "17",
+        "variableId": "20",
         "name": "DLV - email",
         "type": "v",
         "parameter": [
@@ -1242,7 +1426,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "18",
+        "variableId": "21",
         "name": "DLV - telefono",
         "type": "v",
         "parameter": [
@@ -1271,7 +1455,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "19",
+        "variableId": "22",
         "name": "DLV - nombre",
         "type": "v",
         "parameter": [
@@ -1328,6 +1512,18 @@
         "containerId": "0",
         "type": "EVENT",
         "name": "Event"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_URL",
+        "name": "Click URL"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_TEXT",
+        "name": "Click Text"
       }
     ]
   }

@@ -124,4 +124,30 @@ Costo por lead real = inversión del canal / leads de ese canal (esta API). Cost
 3. Opcional: el CRM publica su endpoint de webhook → se definen `CRM_WEBHOOK_URL` y `CRM_WEBHOOK_SECRET` en Netlify.
 4. El CRM llama `…/estado` en cada cambio de etapa.
 5. Tablero: `/api/crm/resumen` + GA4 Data API + Meta Marketing API.
-6. Fase 2 (landing): reenviar `venta`/`cita` a Meta CAPI offline y Google Ads offline conversions.
+6. Google Ads offline: listo en `/api/crm/google-ads-offline` (§10). Pendiente: Meta CAPI offline.
+
+## 9. Conversaciones de WhatsApp — `/api/crm/whatsapp`
+
+Cada clic a WhatsApp desde la landing agrega al final del mensaje un folio **`(Ref. W-XXXXXX)`** y se guarda en la tabla `whatsapp_clics` con su atribución (canal, campaña, `gclid`/`gbraid`/`wbraid`, `fbclid`, `fbp`/`fbc`). Así el asesor sabe de qué anuncio vino la conversación, y el CRM puede devolver el avance igual que con los leads.
+
+- `GET /api/crm/whatsapp?desde=&hasta=&limite=&cursor=&incluir_prueba=1` → `{ ok, total, clics: [...], siguiente_cursor }`
+- `GET /api/crm/whatsapp/W-XXXXXX` → `{ ok, clic }`
+- `POST /api/crm/whatsapp/W-XXXXXX/estado` con `{ "estado": "cita"|"visita"|"venta"|…, "valor_venta": 450000, "asesor": "…", "folio_lead": "JV-…", "fecha": "ISO" }`
+
+Objeto `clic`: `ref, creado_en, es_prueba, cta, pagina, modelo, origen{canal, landing, referrer, utm_*, gclid, gbraid, wbraid, fbclid, fbp, fbc}, seguimiento{estado, estado_en, valor_venta, asesor, folio_lead}`.
+
+**Flujo del asesor:** cuando el chat se vuelve cita o venta, busca la `Ref. W-…` en el primer mensaje del cliente y la marca en el CRM (o con la llamada `…/estado`).
+
+## 10. Conversiones offline para Google Ads — `GET /api/crm/google-ads-offline`
+
+Junta las **citas/visitas y ventas** de leads del formulario y de conversaciones de WhatsApp que vinieron de un clic de Google Ads, y regresa un CSV listo para *Google Ads → Objetivos → Conversiones → Subidas*.
+
+- Parámetros: `desde`, `hasta` (fecha del cambio de estado; por defecto los últimos 30 días), `formato=json` (opcional), `cita=` y `venta=` (nombres de las conversiones).
+- Nombres por defecto: variables de entorno `GADS_CONV_CITA` (por defecto "Cita o visita (offline)") y `GADS_CONV_VENTA` (por defecto "Venta (offline)"). Deben coincidir **exacto** con las acciones creadas en Google Ads.
+- Cada venta genera dos filas (cita + venta). Valor de la venta = `valor_venta`. Google descarta duplicados, así que se puede subir semanalmente con un rango que se encime.
+- El CSV usa el formato estándar (solo `gclid`). Las conversiones de iPhone (`gbraid`/`wbraid`) salen en `formato=json` y se cuentan en el encabezado `X-Sin-Gclid`.
+
+Ejemplo:
+```
+curl -H "Authorization: Bearer $CRM_API_KEY" "https://chevrolet-jebla-victoria.netlify.app/api/crm/google-ads-offline?desde=2026-12-01" -o google-ads-offline.csv
+```

@@ -40,6 +40,7 @@ export function cleanLead(input: any): { lead?: Lead; error?: string } {
     utm_source: str(utm.utm_source, 120) || null, utm_medium: str(utm.utm_medium, 120) || null, utm_campaign: str(utm.utm_campaign, 200) || null,
     utm_content: str(utm.utm_content, 200) || null, utm_term: str(utm.utm_term, 200) || null,
     gclid: str(utm.gclid, 300) || null, fbclid: str(utm.fbclid, 300) || null,
+    gbraid: str(utm.gbraid, 300) || null, wbraid: str(utm.wbraid, 300) || null,
     fbp: str(input.fbp, 120) || null, fbc: str(input.fbc, 300) || null,
     extra,
     // Leads de prueba: nombre "PRUEBA…" o utm_source=prueba. Se guardan pero el CRM y los reportes los pueden filtrar.
@@ -55,7 +56,7 @@ export function sheetRow(l: Lead) {
     interes: l.interes || "", modelo: l.modelo || "", version: l.version || "", color: l.color || "", tiempo: l.tiempo || "",
     enganche: l.enganche || "", plan: l.plan || "", origen: l.origen || "", pagina: l.pagina || "",
     utm_source: l.utm_source || "", utm_medium: l.utm_medium || "", utm_campaign: l.utm_campaign || "",
-    gclid: l.gclid ? "sí" : "", fbclid: l.fbclid ? "sí" : "",
+    gclid: l.gclid || l.gbraid || l.wbraid ? "sí" : "", fbclid: l.fbclid ? "sí" : "",
     extra: l.extra && Object.keys(l.extra).length ? Object.entries(l.extra).map(([k, v]) => `${k}: ${v}`).join(" · ") : "",
   };
 }
@@ -98,7 +99,7 @@ export function crmLead(l: Lead) {
     origen: {
       formulario: l.origen, pagina: l.pagina, referrer: l.referrer,
       utm_source: l.utm_source, utm_medium: l.utm_medium, utm_campaign: l.utm_campaign, utm_content: l.utm_content, utm_term: l.utm_term,
-      gclid: l.gclid, fbclid: l.fbclid, fbp: l.fbp, fbc: l.fbc,
+      gclid: l.gclid, gbraid: l.gbraid || null, wbraid: l.wbraid || null, fbclid: l.fbclid, fbp: l.fbp, fbc: l.fbc,
       canal: canal(l),
     },
     extra: l.extra || {},
@@ -114,7 +115,7 @@ export function crmLead(l: Lead) {
 /** Canal normalizado para reportes: google_ads, meta_ads, tiktok, organico, directo, otro. */
 export function canal(l: Lead): string {
   const src = (l.utm_source || "").toLowerCase(), med = (l.utm_medium || "").toLowerCase();
-  if (l.gclid || (src.includes("google") && /cpc|ppc|paid/.test(med))) return "google_ads";
+  if (l.gclid || l.gbraid || l.wbraid || (src.includes("google") && /cpc|ppc|paid/.test(med))) return "google_ads";
   if (l.fbclid || /facebook|instagram|meta|fb|ig/.test(src)) return "meta_ads";
   if (/tiktok/.test(src)) return "tiktok";
   if (src) return "otro";

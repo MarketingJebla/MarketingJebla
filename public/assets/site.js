@@ -1,4 +1,5 @@
-/* Chevrolet Jebla Ciudad Victoria — comportamiento del sitio (funciones DUMMY listas para conectar).
+/* Chevrolet Jebla Ciudad Victoria — comportamiento del sitio.
+   - WhatsApp: cada clic agrega "(Ref. W-XXXXXX)" al mensaje y se registra en /api/whatsapp-clic con su atribución.
    - Leads: se guardan en el navegador (localStorage "jebla_leads"). Verlos: agrega #leads a cualquier URL.
    - Leads: se envían a /api/leads (Netlify Database + copia en Google Sheets). Respaldo local en localStorage "jebla_leads".
    - Para mandarlos a otro endpoint (p. ej. el CRM) define window.JEBLA_CRM_ENDPOINT antes de cargar este archivo. */
@@ -14,11 +15,27 @@
   function track(ev, data) { window.dataLayer.push(Object.assign({ event: ev, pagina: location.pathname }, data || {})); }
   function waUrl(t) { return "https://wa.me/" + D.wa + "?text=" + encodeURIComponent(t); }
 
-  // UTM / origen de campaña (se guarda durante la sesión)
+  // UTM / origen de campaña.
+  // v2: además de gclid/fbclid captura gbraid/wbraid (clics de iPhone en Google Ads) y guarda
+  // los IDs de clic 90 días en localStorage, para atribuir al anuncio aunque la persona regrese otro día.
+  var ATTR_KEY = "jebla_attr", ATTR_DAYS = 90, CLICK_IDS = /^(gclid|gbraid|wbraid|fbclid)$/;
   var utm = {};
   try { utm = JSON.parse(sessionStorage.getItem("jebla_utm") || "{}"); } catch (e) {}
-  new URLSearchParams(location.search).forEach(function (v, k) { if (/^(utm_|gclid|fbclid)/.test(k)) utm[k] = v; });
+  var stored = {}; try { stored = JSON.parse(localStorage.getItem(ATTR_KEY) || "{}"); } catch (e) {}
+  if (stored.ts && Date.now() - stored.ts > ATTR_DAYS * 864e5) stored = {};
+  var fresh = {};
+  new URLSearchParams(location.search).forEach(function (v, k) { if (/^(utm_|gclid|gbraid|wbraid|fbclid)/.test(k)) fresh[k] = v; });
+  if (Object.keys(fresh).some(function (k) { return CLICK_IDS.test(k) || k === "utm_source"; })) {
+    // Nueva visita desde un anuncio: reemplaza la atribución anterior (último clic).
+    stored = Object.assign({ ts: Date.now(), landing: location.pathname }, fresh);
+    try { localStorage.setItem(ATTR_KEY, JSON.stringify(stored)); } catch (e) {}
+  }
+  Object.keys(stored).forEach(function (k) { if (k !== "ts" && !(k in utm)) utm[k] = stored[k]; });
+  Object.assign(utm, fresh);
   try { sessionStorage.setItem("jebla_utm", JSON.stringify(utm)); } catch (e) {}
+  // Folio corto para cada conversación de WhatsApp (lo ve el asesor en el mensaje).
+  var ref = function (p) { return p + "-" + (Date.now().toString(36) + Math.random().toString(36).slice(2, 4)).toUpperCase().slice(-6); };
+  var WA_LOG = window.JEBLA_WA_LOG_ENDPOINT || "/api/whatsapp-clic";
 
   // Vista de modelo: audiencias de remarketing por modelo (Meta ViewContent / GA4 view_item)
   if (D.modelo) track("view_item", { modelo: D.modelo, precio: D.precio || 0 });
@@ -30,7 +47,21 @@
     var a = e.target.closest("a[href]"); if (!a) return;
     var h = a.getAttribute("href"), where = el ? el.getAttribute("data-cta") : "";
     if (h.indexOf("tel:") === 0) track("click_call", { cta: where, telefono_destino: h.slice(4) });
-    else if (/wa\.me|whatsapp\.com/.test(h)) track("click_whatsapp", { cta: where });
+    else if (/wa\.me|whatsapp\.com/.test(h)) {
+      // v2: agrega un folio al mensaje prellenado y registra el clic con sus IDs de anuncio.
+      // Cuando ese WhatsApp se vuelva cita o venta, el folio permite subir la conversión a Google Ads / Meta.
+      var r = ref("W");
+      try {
+        var u = new URL(a.href), txt = u.searchParams.get("text") || "Hola, quiero información.";
+        txt = txt.replace(/\s*\(Ref\. W-[A-Z0-9]+\)$/, "") + " (Ref. " + r + ")";
+        u.searchParams.delete("text"); var rest = u.searchParams.toString();
+        a.href = u.origin + u.pathname + "?" + (rest ? rest + "&" : "") + "text=" + encodeURIComponent(txt); // %20, no "+"
+      } catch (err) {}
+      var log = { ref: r, fecha: new Date().toISOString(), cta: where, pagina: location.pathname, modelo: D.modelo || "", utm: utm,
+        referrer: document.referrer || "", fbp: cookie("_fbp"), fbc: cookie("_fbc") };
+      try { var body = JSON.stringify(log); if (!(navigator.sendBeacon && navigator.sendBeacon(WA_LOG, new Blob([body], { type: "application/json" })))) fetch(WA_LOG, { method: "POST", body: body, keepalive: true, headers: { "Content-Type": "application/json" } }); } catch (err) {}
+      track("click_whatsapp", { cta: where, event_id: r, modelo: D.modelo || "" });
+    }
   });
 
   // ---------- Menú móvil ----------

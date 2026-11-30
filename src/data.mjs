@@ -22,7 +22,12 @@ export const TRACKING = {
   ga4: "G-70X945VE3C",          // GA4: propiedad "Landing Chevrolet Jebla Victoria"
   googleAds: "",                 // PENDIENTE: ID de conversión de Google Ads (AW-XXXXXXXXXX)
   adsLabelLead: "",              // PENDIENTE: etiqueta de la conversión "Lead formulario"
-  adsLabelContacto: "",          // PENDIENTE (opcional): etiqueta de la conversión "Clic llamada / WhatsApp"
+  adsLabelContacto: "",          // (anterior) etiqueta única para llamada + WhatsApp. Si llenas las de abajo, esta no se usa.
+  adsLabelWhatsapp: "",          // PENDIENTE: etiqueta de la conversión "Clic WhatsApp"
+  adsLabelLlamada: "",           // PENDIENTE: etiqueta de la conversión "Clic llamada (sitio)"
+  adsLabelMaps: "",              // PENDIENTE (opcional, secundaria): etiqueta de la conversión "Cómo llegar"
+  // Valor relativo de cada conversión para Google Ads (no es dinero real: le dice a Google qué vale más).
+  adsValores: { caliente: 1500, tibio: 800, frio: 300, leadSinCalidad: 500, whatsapp: 500, llamada: 500, maps: 150 },
   metaDomainVerification: "c0ucv1jl213gd4yvdi60b7nv6om4lo", // Meta Business → Dominios → chevrolet-jebla-victoria.netlify.app
   metaPixel: "1191007982740078", // Conjunto de datos "Chevrolet Jebla Motors" (BM Chevrolet Jebla Motors Ciudad Victoria)
 };

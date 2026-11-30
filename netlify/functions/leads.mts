@@ -15,10 +15,10 @@ export default async (req: Request, context: Context) => {
   const ua = (req.headers.get("user-agent") || "").slice(0, 300) || null;
   const rows = await db.sql`
     INSERT INTO leads (folio, nombre, telefono, correo, interes, modelo, version, color, tiempo, enganche, puntos, calidad, plan,
-      origen, pagina, referrer, utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, fbclid, fbp, fbc, user_agent, extra, es_prueba)
+      origen, pagina, referrer, utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, gbraid, wbraid, fbclid, fbp, fbc, user_agent, extra, es_prueba)
     VALUES (${lead.folio}, ${lead.nombre}, ${lead.telefono}, ${lead.correo}, ${lead.interes}, ${lead.modelo}, ${lead.version}, ${lead.color},
       ${lead.tiempo}, ${lead.enganche}, ${lead.puntos}, ${lead.calidad}, ${lead.plan}, ${lead.origen}, ${lead.pagina}, ${lead.referrer},
-      ${lead.utm_source}, ${lead.utm_medium}, ${lead.utm_campaign}, ${lead.utm_content}, ${lead.utm_term}, ${lead.gclid}, ${lead.fbclid},
+      ${lead.utm_source}, ${lead.utm_medium}, ${lead.utm_campaign}, ${lead.utm_content}, ${lead.utm_term}, ${lead.gclid}, ${lead.gbraid}, ${lead.wbraid}, ${lead.fbclid},
       ${lead.fbp}, ${lead.fbc}, ${ua}, ${JSON.stringify(lead.extra)}::jsonb, ${lead.es_prueba})
     ON CONFLICT (folio) DO NOTHING
     RETURNING *`;

@@ -28,6 +28,9 @@ Sitio estático de captación de leads para Chevrolet Jebla (Ciudad Victoria, Ta
 - `node tracking/gtm-container.mjs` genera `tracking/gtm-container.json` para importar en GTM (Combinar → Reemplazar conflictivos).
 - Páginas de modelo empujan `view_item` (modelo, precio) → GA4 view_item y Meta ViewContent (audiencias por modelo).
 - Meta API de Conversiones (servidor) en `sendMetaLead` (`netlify/lib/leads.mts`): se activa con `META_CAPI_TOKEN`; usa event_id = folio para deduplicar con el Pixel.
+- Google Ads: IDs y etiquetas en `TRACKING` (`googleAds`, `adsLabelLead`, `adsLabelWhatsapp`, `adsLabelLlamada`, `adsLabelMaps`) y valores relativos en `adsValores`. Al llenarlos, correr `node tracking/gtm-container.mjs` e importar el JSON. El lead se valora por `calidad` y lleva conversiones mejoradas; "Cómo llegar" se mide con un activador de clic de enlace a Google Maps.
+- Atribución: `site.js` guarda UTM y los IDs de clic (`gclid`, `gbraid`, `wbraid`, `fbclid`) 90 días en localStorage (`jebla_attr`).
+- WhatsApp: cada clic agrega `(Ref. W-XXXXXX)` al mensaje y hace POST a `/api/whatsapp-clic` (tabla `whatsapp_clics`). El CRM marca el avance en `/api/crm/whatsapp/:ref/estado`, y `/api/crm/google-ads-offline` genera el CSV de citas y ventas para subir a Google Ads (docs/integracion-crm.md §9–10).
 - `lead_submit` lleva `event_id` (= folio, para deduplicar con API de Conversiones/CRM) y `user_data` (solo Meta y Google Ads, nunca GA4).
 
 ## Leads (base de datos + Google Sheets)
