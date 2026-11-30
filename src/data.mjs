@@ -26,7 +26,7 @@ export const TRACKING = {
   adsLabelWhatsapp: "zRfzCK7Ax8IdEKfEhYlF",  // "Clic WhatsApp"
   adsLabelLlamada: "GndTCKnBx8IdEKfEhYlF",   // "Clic llamada (sitio)"
   adsLabelMaps: "V0YaCKzBx8IdEKfEhYlF",      // "Cómo llegar (Maps)"
-  adsConversionesMejoradas: false, // true SOLO después de aceptar en Google Ads las condiciones de datos del cliente (conversiones avanzadas)
+  adsConversionesMejoradas: true,  // condiciones de datos del cliente aceptadas en Google Ads el 30 nov 2026
   // Valor relativo de cada conversión para Google Ads (no es dinero real: le dice a Google qué vale más).
   adsValores: { caliente: 1500, tibio: 800, frio: 300, leadSinCalidad: 500, whatsapp: 500, llamada: 500, maps: 150 },
   metaDomainVerification: "c0ucv1jl213gd4yvdi60b7nv6om4lo", // Meta Business → Dominios → chevrolet-jebla-victoria.netlify.app
