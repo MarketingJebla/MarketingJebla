@@ -42,7 +42,7 @@ export const DEALER = {
   telVentas: "8343182430",
   telServicio: "8343182435",
   whatsapp: "5218341069827",
-  horarios: [ // PENDIENTE: confirmar horarios reales
+  horarios: [ // Confirmados por Octavio (30-nov-2026)
     { dias: "Lunes a viernes", horas: "9:00 a 19:00", schema: "Mo-Fr 09:00-19:00" },
     { dias: "Sábado", horas: "9:00 a 14:00", schema: "Sa 09:00-14:00" },
   ],
