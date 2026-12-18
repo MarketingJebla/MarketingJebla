@@ -79,7 +79,7 @@ Se activa definiendo en Netlify `CRM_WEBHOOK_URL` (URL pública del CRM) y `CRM_
 - `POST <CRM_WEBHOOK_URL>` con cuerpo `{"evento":"lead.creado","lead":{…Lead…}}`.
 - Headers: `X-Jebla-Timestamp` (Unix, segundos), `X-Jebla-Signature: sha256=<hex>`, `X-Jebla-Folio`.
 - **Verificación:** `hex(HMAC_SHA256(secret, timestamp + "." + cuerpo_crudo))` debe coincidir con la firma. Rechazar si el timestamp tiene más de 5 minutos.
-- Responder `2xx` (opcional `{"crm_id":"…"}`). Cualquier otro código se reintenta cada 15 min hasta 20 veces durante 14 días.
+- Responder `2xx` (opcional `{"crm_id":"…"}`). Cualquier otro código se reintenta a los 2 y 5 segundos, y después una vez al día durante 14 días (máximo 20 intentos).
 - Puede llegar el mismo folio más de una vez: tratarlo como idempotente.
 
 ```js

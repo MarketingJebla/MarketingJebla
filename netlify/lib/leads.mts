@@ -61,12 +61,27 @@ export function sheetRow(l: Lead) {
   };
 }
 
+/** Tope de espera por envío. El Sheet y el CRM descartan folios repetidos, así que reintentar tras un corte no duplica. */
+const ESPERA_MAX_MS = 12_000;
+
+/**
+ * Envía un lead y, si falla, lo reintenta en el momento (a los 2 y a los 5 segundos).
+ * Peor caso ≈ 43 s, dentro del límite de 60 s de la función. Lo que aun así falle lo recoge sync-sheets una vez al día.
+ */
+export async function conReintentos(enviar: (l: Lead) => Promise<boolean>, l: Lead, pausas = [2000, 5000]): Promise<boolean> {
+  for (let i = 0; ; i++) {
+    if (await enviar(l).catch(() => false)) return true;
+    if (i >= pausas.length) return false;
+    await new Promise(r => setTimeout(r, pausas[i]));
+  }
+}
+
 /** Envía un lead al Apps Script del Sheet y marca el resultado en la base. */
 export async function syncToSheet(l: Lead): Promise<boolean> {
   const url = Netlify.env.get("SHEETS_WEBHOOK_URL");
   if (!url) { console.warn(`[sheets] ${l.folio}: falta SHEETS_WEBHOOK_URL`); return false; } // queda pendiente para el reintento
   try {
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(sheetRow(l)), redirect: "follow" });
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(sheetRow(l)), redirect: "follow", signal: AbortSignal.timeout(ESPERA_MAX_MS) });
     const txt = await res.text();
     if (!res.ok || !/"ok"\s*:\s*true/.test(txt)) throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
     await db.sql`UPDATE leads SET sheet_sync_en = NOW(), sheet_error = NULL, sheet_intentos = sheet_intentos + 1 WHERE folio = ${l.folio}`;
@@ -133,7 +148,7 @@ export async function syncToCrm(l: Lead): Promise<boolean> {
   const secret = Netlify.env.get("CRM_WEBHOOK_SECRET") || "";
   const firma = createHmac("sha256", secret).update(`${ts}.${body}`).digest("hex");
   try {
-    const res = await fetch(url, { method: "POST", body, headers: {
+    const res = await fetch(url, { method: "POST", body, signal: AbortSignal.timeout(ESPERA_MAX_MS), headers: {
       "Content-Type": "application/json", "X-Jebla-Timestamp": ts, "X-Jebla-Signature": `sha256=${firma}`, "X-Jebla-Folio": l.folio } });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
     let crmId: string | null = null;

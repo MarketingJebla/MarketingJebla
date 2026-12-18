@@ -1,6 +1,6 @@
 // POST /api/leads — recibe el formulario, guarda en Netlify Database y copia a Google Sheets.
 import type { Config, Context } from "@netlify/functions";
-import { db, cleanLead, syncToSheet, syncToCrm, sendMetaLead } from "../lib/leads.mts";
+import { db, cleanLead, syncToSheet, syncToCrm, sendMetaLead, conReintentos } from "../lib/leads.mts";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -26,8 +26,10 @@ export default async (req: Request, context: Context) => {
   // Si el folio ya existía (reintento del navegador), respondemos ok sin duplicar.
   if (!rows.length) return json({ ok: true, folio: lead.folio, duplicado: true });
 
-  // Copias al Sheet y al CRM: no retrasan la respuesta al cliente
-  context.waitUntil(Promise.all([syncToSheet(rows[0]), syncToCrm(rows[0]), sendMetaLead(rows[0], context.ip || null, ua)]));
+  // Copias al Sheet y al CRM, con reintentos inmediatos: no retrasan la respuesta al cliente.
+  // Sin URL configurada no se reintenta (el lead queda pendiente en la base).
+  const copiar = (variable: string, enviar: typeof syncToSheet) => Netlify.env.get(variable) ? conReintentos(enviar, rows[0]) : enviar(rows[0]);
+  context.waitUntil(Promise.all([copiar("SHEETS_WEBHOOK_URL", syncToSheet), copiar("CRM_WEBHOOK_URL", syncToCrm), sendMetaLead(rows[0], context.ip || null, ua)]));
   return json({ ok: true, folio: lead.folio }, 201);
 };
 

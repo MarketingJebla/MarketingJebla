@@ -35,7 +35,7 @@ Sitio estático de captación de leads para Chevrolet Jebla (Ciudad Victoria, Ta
 
 ## Leads (base de datos + Google Sheets)
 - El formulario hace POST a `/api/leads` (`netlify/functions/leads.mts`): valida, descarta spam (campo trampa `empresa`) y guarda en **Netlify Database** (tabla `leads`, migraciones en `netlify/database/migrations/`). Esa tabla es la fuente de verdad para el CRM.
-- Copia a Google Sheets: `netlify/lib/leads.mts` → Apps Script (`tracking/apps-script.gs`) cuya URL va en la variable de entorno `SHEETS_WEBHOOK_URL`. `sync-sheets.mts` reintenta pendientes cada 15 min.
+- Copia a Google Sheets: `netlify/lib/leads.mts` → Apps Script (`tracking/apps-script.gs`) cuya URL va en la variable de entorno `SHEETS_WEBHOOK_URL`. `leads.mts` reintenta al momento (2 y 5 s) y `sync-sheets.mts` recoge pendientes una vez al día (7:40 a. m.). No subir esa frecuencia: cada corrida despierta la base y gasta créditos de Netlify.
 - Cambios de esquema: SIEMPRE con una migración nueva (nunca editar una ya aplicada).
 - El navegador también guarda copia en localStorage (`#leads` para verla).
 
